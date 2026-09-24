@@ -3,8 +3,8 @@ Package: lumisc
 Title: Miscellaneous Functions to Help With Data Analysis
 Version: 0.2.0
 Authors@R: person("Luke", "Hannan", email = "luke@lukehannan.com", role = c("aut", "cre"))
-Description: A collection of R functions that have been written to be generic and to help 
-    for a wide-variety of data-analysis workflows.
+Description: A collection of R functions that have been written to be generic and to help
+    with a wide variety of data-analysis workflows.
 Depends: R (>= 4.1)
 Imports:
     data.table (>= 1.18.0),
