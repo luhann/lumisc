@@ -72,6 +72,7 @@ get_colref.character = function(df, x) {
 #' @param margin a vector giving the margins to split by.
 #' E.g., for a data.frame '1' indicates rows, '2' indicates columns.
 #' @param ... Additional arguments passed to methods (currently unused).
+#' @return A `data.table` of proportions for data.frame inputs, or the result of [base::proportions()] otherwise.
 #' @export
 proportions = function(x, margin = NULL, ...) {
   UseMethod("proportions")
@@ -84,18 +85,8 @@ proportions.default = function(x, margin = NULL, ...) {
 
 #' @export
 proportions.data.frame = function(x, margin = NULL, ...) {
-  # here we convert to matrix so marginSums and sweep can work
-  # this will error if there are non-numeric entries in the matrix
-  # I am ok with that
-  x = base::as.matrix(x)
-
-  if (length(margin)) {
-    out = sweep(x, margin, marginSums(x, margin), `/`, check.margin = FALSE)
-  } else {
-    out = x / sum(x)
-  }
-
-  data.table::as.data.table(out)
+  # Convert to matrix so base::proportions can work; non-numeric entries will error
+  data.table::as.data.table(base::proportions(base::as.matrix(x), margin))
 }
 
 

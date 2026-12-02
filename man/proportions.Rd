@@ -14,6 +14,9 @@ E.g., for a data.frame '1' indicates rows, '2' indicates columns.}
 
 \item{...}{Additional arguments passed to methods (currently unused).}
 }
+\value{
+A \code{data.table} of proportions for data.frame inputs, or the result of \code{\link[base:proportions]{base::proportions()}} otherwise.
+}
 \description{
 Calculate proportions for a given data.frame, this extends \code{proportions} to work on data.frames.
 }
