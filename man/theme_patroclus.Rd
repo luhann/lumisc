@@ -16,7 +16,7 @@ theme_patroclus(base_size = 11, mode = c("light", "dark"), ticks = TRUE)
 \description{
 A minimal, Tufte-esque ggplot2 theme using the screen palettes and typefaces of the Patroclus design system: EB
 Garamond for titles, IBM Plex Sans for axis titles, legends and strips, and IBM Plex Mono for tick labels. Discrete
-colour and fill scales default to copper, steel blue and alizarin.
+colour and fill scales default to alizarin, steel blue and copper.
 }
 \note{
 The fonts must be installed and visible to the graphics device (e.g. via systemfonts with ragg); otherwise the device

@@ -8,9 +8,9 @@ patroclus = list(
     text = "#2c2a26",
     headline = "#16140f",
     muted = "#6b665d",
-    accent = "#b5612f",
+    accent = "#9a2233",
     accent_cool = "#2f6f9f",
-    accent_meta = "#9a2233",
+    accent_meta = "#b5612f",
     line = "#ddd6c8",
     code_bg = "#f5f1e8"
   ),
@@ -21,9 +21,9 @@ patroclus = list(
     text = "#abb2b9",
     headline = "#f2efe9",
     muted = "#8f969d",
-    accent = "#cf7d55",
+    accent = "#d33949",
     accent_cool = "#669ac5",
-    accent_meta = "#a51c30",
+    accent_meta = "#cf7d55",
     line = "#2e333b",
     code_bg = "#000000"
   ),

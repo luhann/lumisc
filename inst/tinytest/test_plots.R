@@ -24,7 +24,7 @@ if (requireNamespace("ggplot2", quietly = TRUE)) {
 
   dark = theme_patroclus(mode = "dark")
   expect_equal(dark$plot.background$fill, "#000000")
-  expect_equal(dark$palette.colour.discrete[1], "#cf7d55")
+  expect_equal(dark$palette.colour.discrete[1], "#d33949")
 
   named_plot = estimate_plot(list(x = x, y = y))
   expect_equal(sort(unique(named_plot$data$model)), c("x", "y"))
