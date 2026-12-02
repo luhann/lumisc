@@ -82,8 +82,14 @@ colVars.default = function(mat, ...) {
 #' @rdname colVars
 #' @export
 colVars.matrix = function(mat, na.rm = FALSE, ...) {
-  n = if (na.rm) colSums(!is.na(mat)) else nrow(mat)
-  colSums((mat - rep(colMeans(mat, na.rm = na.rm), each = nrow(mat)))^2, na.rm = na.rm) / (n - 1)
+  n = if (na.rm) colSums(!is.na(mat)) else rep(nrow(mat), ncol(mat))
+  mu = colMeans(mat, na.rm = na.rm)
+  res = colSums((mat - rep(mu, each = nrow(mat)))^2, na.rm = na.rm) / (n - 1)
+  res[n < 2L] = NA_real_
+  if (na.rm) {
+    res[n >= 2L & (is.infinite(mu) | is.nan(mu))] = NaN
+  }
+  res
 }
 
 #' colMaxs

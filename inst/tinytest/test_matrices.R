@@ -62,3 +62,11 @@ expect_equal(colVars(mat_na, na.rm = TRUE), apply(mat_na, 2, stats::var, na.rm =
 set.seed(1)
 big = matrix(rnorm(200, mean = 1e8), 20)
 expect_equal(colVars(big), apply(big, 2, stats::var))
+
+# colVars edge cases: all-NA, single non-NA, 0-row, 0-col, Inf
+mat_all_na = matrix(c(NA_real_, NA_real_, 1, 2), nrow = 2)
+expect_identical(colVars(mat_all_na, na.rm = TRUE), c(NA_real_, 0.5))
+expect_identical(colVars(matrix(c(5, NA_real_, 1, 2), nrow = 2), na.rm = TRUE), c(NA_real_, 0.5))
+expect_identical(colVars(matrix(numeric(0), nrow = 0, ncol = 2)), c(NA_real_, NA_real_))
+expect_identical(colVars(matrix(numeric(0), nrow = 2, ncol = 0)), numeric(0))
+expect_identical(colVars(matrix(c(1, Inf, 1, 2), nrow = 2), na.rm = TRUE), c(NaN, 0.5))
