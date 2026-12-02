@@ -41,9 +41,11 @@ expect_error(retrieve_credentials(bad_cred_file, user = "a"), class = "invalid_c
 expect_true(lumisc:::is_valid_url("https://example.com"))
 expect_true(lumisc:::is_valid_url("http://example.com"))
 expect_true(lumisc:::is_valid_url("https://sub.example.com/path"))
+expect_true(lumisc:::is_valid_url("https://example.com?foo=bar"))
 expect_true(lumisc:::is_valid_url("ftp://files.example.com"))
 expect_true(lumisc:::is_valid_url("https://10.0.0.5:8443/api"))
 expect_true(lumisc:::is_valid_url("http://localhost:8080"))
+expect_false(lumisc:::is_valid_url("https://999.999.999.999"))
 expect_false(lumisc:::is_valid_url("not_a_url"))
 expect_false(lumisc:::is_valid_url(""))
 

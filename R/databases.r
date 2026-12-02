@@ -53,6 +53,7 @@ retrieve_credentials = function(path_credential, ..., check_url = FALSE) {
 
 
 is_valid_url = function(url) {
-  host = r"{([A-Za-z0-9-]+\.)+[A-Za-z]{2,}|localhost|(\d{1,3}\.){3}\d{1,3}}"
-  grepl(sprintf(r"{^((https?|ftp)://)?(%s)(:\d{2,5})?(/\S*)?$}", host), url, perl = TRUE)
+  octet = r"{(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)}"
+  host = sprintf(r"{(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,}|localhost|(?:%s\.){3}%s}", octet, octet)
+  grepl(sprintf(r"{^(?:(?:https?|ftp)://)?(?:%s)(?::\d{1,5})?(?:[/?#]\S*)?$}", host), url, perl = TRUE)
 }
