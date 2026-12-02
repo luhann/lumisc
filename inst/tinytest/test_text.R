@@ -21,5 +21,8 @@ close(gz)
 expect_equal(count_lines(tmp), 50)
 
 expect_error(count_lines(tempfile()), "cannot open the connection")
+expect_error(count_lines(tmp, chunk = 0), class = "invalid_arg_error")
+expect_error(count_lines(tmp, chunk = -1), class = "invalid_arg_error")
+expect_error(count_lines(tmp, chunk = 1.5), class = "invalid_arg_error")
 
 unlink(tmp)

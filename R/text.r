@@ -11,6 +11,9 @@
 #' @return The number of lines
 #' @export
 count_lines = function(filepath, chunk = 2^20) {
+  if (length(chunk) != 1L || !is_whole(chunk)) {
+    rlang::abort("chunk must be a single positive whole number.", class = "invalid_arg_error")
+  }
   con = gzfile(filepath, open = "rb")
   on.exit(close(con))
   newline = as.raw(10L)
