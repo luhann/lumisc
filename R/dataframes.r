@@ -39,11 +39,14 @@ get_colref.default = function(df, x) {
 
 #' @export
 get_colref.numeric = function(df, x) {
+  if (length(x) != 1L || is.na(x) || !is.finite(x)) {
+    rlang::abort("Value supplied is outside column range.", class = "invalid_index_error")
+  }
   # Coerce all numerics to integer so double inputs still extract a column
   # Following the regular coercion rules
   x = as.integer(x)
 
-  if (x > length(colnames(df)) || x < 1) {
+  if (is.na(x) || x > length(colnames(df)) || x < 1L) {
     rlang::abort("Value supplied is outside column range.", class = "invalid_index_error")
   } else {
     colnames(df)[x]
@@ -52,8 +55,8 @@ get_colref.numeric = function(df, x) {
 
 #' @export
 get_colref.character = function(df, x) {
-  if (!x %in% colnames(df)) {
-    rlang::abort(paste("Column", x, "not found in supplied dataframe."), class = "invalid_index_error")
+  if (length(x) != 1L || is.na(x) || !x %in% colnames(df)) {
+    rlang::abort(paste("Column", toString(x), "not found in supplied dataframe."), class = "invalid_index_error")
   } else {
     which(colnames(df) == x)
   }
