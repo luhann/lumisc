@@ -7,12 +7,13 @@
 switchv(EXPR, ...)
 }
 \arguments{
-\item{EXPR}{An expression evaluating to a vector of numbers of strings}
+\item{EXPR}{An expression evaluating to a vector of numbers or strings}
 
 \item{...}{List of alternatives}
 }
 \value{
-Vector of returned values, simplified to their common type. Elements with no matching alternative are \code{NA}.
+Vector of returned values, simplified to their common type. Missing elements and elements with no matching
+alternative are \code{NA}.
 }
 \description{
 Vectorized version of switch

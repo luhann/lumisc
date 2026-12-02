@@ -154,10 +154,11 @@ rgb2hex = function(r, g, b) grDevices::rgb(r, g, b, maxColorValue = 255)
 #' Vectorized version of [base::switch()]: calls [base::switch()] once per unique
 #' value of the input and maps the results back.
 #'
-#' @param EXPR An expression evaluating to a vector of numbers of strings
+#' @param EXPR An expression evaluating to a vector of numbers or strings
 #' @param ... List of alternatives
 #'
-#' @return Vector of returned values, simplified to their common type. Elements with no matching alternative are `NA`.
+#' @return Vector of returned values, simplified to their common type. Missing elements and elements with no matching
+#'   alternative are `NA`.
 #'
 #' @examples
 #' switchv(c("horse", "fish", "cat", "bug"),
@@ -168,8 +169,28 @@ rgb2hex = function(r, g, b) grDevices::rgb(r, g, b, maxColorValue = 255)
 #' @export
 #' @author Karl Broman
 switchv = function(EXPR, ...) {
+  if (is.factor(EXPR)) {
+    EXPR = as.character(EXPR)
+  }
   keys = unique(EXPR)
-  unlist(lapply(keys, \(x) switch(x, ...) %||% NA)[match(EXPR, keys)]) %||% EXPR[0]
+  if (!length(keys)) {
+    return(EXPR[0L])
+  }
+  vals = lapply(keys, \(x) if (is.na(x)) NA else switch(x, ...) %||% NA)
+  if (any(lengths(vals) != 1L)) {
+    rlang::abort("Each switchv branch must return a single value.", class = "invalid_value_error")
+  }
+  is_na_lgl = vapply(vals, \(v) is.logical(v) && is.na(v), logical(1))
+  if (all(is_na_lgl)) {
+    return(rep(NA, length(EXPR)))
+  }
+  first = which(!is_na_lgl)[1L]
+  if (is.factor(vals[[first]])) {
+    vals[is_na_lgl] = list(vals[[first]][NA_integer_])
+  }
+  ord = c(first, seq_along(vals)[-first])
+  out = do.call(c, vals[ord])[order(ord)]
+  out[match(EXPR, keys)]
 }
 
 #' view

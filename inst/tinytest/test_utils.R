@@ -67,6 +67,19 @@ expect_equal(switchv(c("a", "z"), a = "x"), c("x", NA))
 expect_equal(switchv(c("a", "b"), a = 1, b = 2.5), c(1, 2.5))
 expect_equal(switchv(c("a", "b", "c"), a = , b = "ab", "other"), c("ab", "ab", "other"))
 expect_equal(switchv(c("b", "a", "b", NA), a = 1, b = 2), c(2, 1, 2, NA))
+expect_equal(switchv(c("a", NA), a = "A", "default"), c("A", NA))
+expect_equal(switchv(c(1, 2, NA), "A", "B"), c("A", "B", NA))
+expect_equal(switchv(factor(c("horse", "cat")), horse = "fast", cat = "cute"), c("fast", "cute"))
+expect_identical(
+  switchv(c("missing", "a"), a = as.Date("2025-01-01")),
+  c(as.Date(NA), as.Date("2025-01-01"))
+)
+expect_identical(
+  switchv(c("missing", "a"), a = factor("x", levels = c("x", "y"))),
+  factor(c(NA, "x"), levels = c("x", "y"))
+)
+expect_error(switchv(c("a", "b"), a = 1:2, b = 3), class = "invalid_value_error")
+expect_error(switchv(c("a", "b"), a = character(0), b = "x"), class = "invalid_value_error")
 
 # quote_vec tests
 expect_equal(1L, length(quote_vec(letters)))
