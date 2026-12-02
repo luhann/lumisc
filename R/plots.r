@@ -11,9 +11,6 @@
 #' @return A ggplot of all model estimates
 #' @export
 estimate_plot = function(model, model_names = names(model), coefficient = NULL, ...) {
-  # bind term to null to pass R CMD CHECK for data.table
-  term = NULL
-
   check_package("ggplot2")
   check_package("broom")
 
@@ -24,11 +21,11 @@ estimate_plot = function(model, model_names = names(model), coefficient = NULL, 
   } else {
     lapply(model, broom::tidy, conf.int = TRUE, ...) |>
       stats::setNames(model_names) |>
-      data.table::rbindlist(use.names = TRUE, idcol = "model")
+      data.table::rbindlist(use.names = TRUE, fill = TRUE, idcol = "model")
   }
 
   if (!is.null(coefficient)) {
-    model_table = subset(model_table, term %in% coefficient)
+    model_table = model_table[model_table$term %in% coefficient, ]
   }
 
   mapping = if (single) {
@@ -37,8 +34,14 @@ estimate_plot = function(model, model_names = names(model), coefficient = NULL, 
     ggplot2::aes(x = as.factor(.data$model), y = .data$estimate, colour = .data$term)
   }
 
+  position = if (single) "identity" else ggplot2::position_dodge(width = 0.25)
+
   ggplot2::ggplot(model_table, mapping) +
-    ggplot2::geom_pointrange(ggplot2::aes(ymin = .data$conf.low, ymax = .data$conf.high), alpha = 0.8) +
+    ggplot2::geom_pointrange(
+      ggplot2::aes(ymin = .data$conf.low, ymax = .data$conf.high),
+      alpha = 0.8,
+      position = position
+    ) +
     ggplot2::labs(x = if (single) "Term" else "Model", y = "Estimate", colour = "Term") +
     theme_patroclus()
 }
