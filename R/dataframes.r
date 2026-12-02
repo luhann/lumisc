@@ -103,10 +103,25 @@ proportions.data.frame = function(x, margin = NULL, ...) {
 #' @param ... Additional options passed to [data.table::fwrite()].
 #' @export
 write_df = function(list, file, overwrite = TRUE, ...) {
+  if (!is.list(list) || is.data.frame(list)) {
+    rlang::abort("list must be a list of data frames.", class = "invalid_arg_error")
+  }
+  if (!length(list)) {
+    if (overwrite) {
+      file.create(file)
+    }
+    return(invisible(NULL))
+  }
+  dots = list(...)
+  eol = dots$eol %||% if (.Platform$OS.type == "windows") "\r\n" else "\n"
+  needs_sep = !overwrite && file.exists(file) && file.size(file) > 0
   for (i in seq_along(list)) {
-    if (i > 1L) {
-      write("", file, append = TRUE)
+    if (i > 1L || needs_sep) {
+      con = file(file, open = "ab")
+      writeBin(charToRaw(eol), con)
+      close(con)
     }
     data.table::fwrite(list[[i]], file, append = i > 1L || !overwrite, col.names = TRUE, ...)
   }
+  invisible(NULL)
 }

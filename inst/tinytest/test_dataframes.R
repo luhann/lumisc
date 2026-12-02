@@ -66,4 +66,7 @@ expect_equal(readLines(tmp), c("a;b", "1;x", "2;y", "3;z", "", "a;b", "4;p", "5;
 write_df(list(df1), tmp)
 expect_equal(length(readLines(tmp)), 4L)
 write_df(list(df2), tmp, overwrite = FALSE)
-expect_equal(length(readLines(tmp)), 8L)
+expect_equal(readLines(tmp), c("a,b", "1,x", "2,y", "3,z", "", "a,b", "4,p", "5,q", "6,r"))
+write_df(list(), tmp, overwrite = TRUE)
+expect_equal(length(readLines(tmp)), 0L)
+expect_error(write_df(df1, tmp), class = "invalid_arg_error")
