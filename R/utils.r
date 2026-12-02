@@ -71,6 +71,9 @@ mode.default = function(x) {
 
 #' @export
 mode.numeric = function(x) {
+  if (!length(x)) {
+    return(x[0L])
+  }
   ux = unique(x)
   tab = tabulate(match(x, ux))
   ux[tab == max(tab)]
@@ -78,14 +81,18 @@ mode.numeric = function(x) {
 
 #' @export
 mode.integer = function(x) {
+  if (!length(x)) {
+    return(integer(0L))
+  }
   n_na = if (anyNA(x)) sum(is.na(x)) else 0L
   if (n_na == length(x)) {
-    return(mode.numeric(x))
+    return(NA_integer_)
   }
   lo = min(x, na.rm = TRUE)
   hi = max(x, na.rm = TRUE)
-  if (hi - as.numeric(lo) >= length(x)) {
-    return(mode.numeric(x))
+  span = hi - as.numeric(lo)
+  if (span >= length(x) || span >= .Machine$integer.max) {
+    return(sort(mode.numeric(x), na.last = TRUE))
   }
   tab = c(tabulate(x - lo + 1L, hi - lo + 1L), n_na)
   c(lo:hi, NA)[tab == max(tab) & tab > 0L]
