@@ -122,8 +122,7 @@ cache_env_result = cache_file(
 )
 expect_equal(cache_env_result, 84)
 
-cache_dir = tempfile()
-dir.create(cache_dir)
-cache_file(file.path(cache_dir, "x.rds"), 1)
-expect_equal(list.files(cache_dir), "x.rds")
-unlink(cache_dir, recursive = TRUE)
+# cache_file creates missing parent directories and leaves no stray temp files
+nested_cache = file.path(tmp, "nested", "dir", "x.rds")
+expect_equal(cache_file(nested_cache, 1), 1)
+expect_equal(list.files(dirname(nested_cache)), "x.rds")

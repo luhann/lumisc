@@ -12,10 +12,13 @@ cache_file = function(file, expr, force = FALSE, compress = if (zstd_available()
     return(readRDS(file))
   }
 
+  create_dir(dirname(file))
   tmp = tempfile(tmpdir = dirname(file))
   on.exit(unlink(tmp))
   saveRDS(expr, tmp, compress = compress, ...)
-  file.rename(tmp, file)
+  if (!file.rename(tmp, file)) {
+    rlang::abort(sprintf("Failed to write cache file: %s", file))
+  }
   expr
 }
 
