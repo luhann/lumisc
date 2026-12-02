@@ -11,7 +11,11 @@
 #'
 #' @export
 col_search = function(df, search_string, ignore_case = TRUE) {
-  matches = unique(paste(search_string, collapse = "|"))
+  search_string = unique(search_string[!is.na(search_string)])
+  if (!length(search_string)) {
+    return(character(0L))
+  }
+  matches = paste(search_string, collapse = "|")
   grep(matches, colnames(df), value = TRUE, perl = TRUE, ignore.case = ignore_case)
 }
 

@@ -19,6 +19,9 @@ expect_equal("Sepal.Width", col_search(iris, c("Sepal.Width", "test")))
 expect_equal(character(0), col_search(iris, c("test", "test2")))
 expect_true(length(col_search(iris, "sepal", ignore_case = TRUE)) > 0)
 expect_equal(character(0), col_search(iris, "sepal", ignore_case = FALSE))
+expect_equal(character(0), col_search(iris, character(0)))
+expect_equal(character(0), col_search(data.frame(name = 1, id = 2), NA_character_))
+expect_equal("id", col_search(data.frame(name = 1, id = 2), c("id", NA_character_, "id")))
 
 # get_colref tests
 data = data.frame(col1 = 1:10, col2 = 11:20)
