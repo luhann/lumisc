@@ -10,7 +10,7 @@ lhs \%||\% rhs
 \arguments{
 \item{lhs}{An object to set if it's null}
 
-\item{rhs}{The value to provide if x is null}
+\item{rhs}{The value to provide if \code{lhs} is null}
 }
 \description{
 Return \code{lhs} if \code{lhs} is not \code{NULL} otherwise returns

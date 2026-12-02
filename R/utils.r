@@ -118,7 +118,6 @@ mode.character = mode.numeric
 #' @name q
 #' @param save Default \code{no}. Choose whether or not to save the workspace.
 #' @param ... Additional arguments passed to the \code{quit()} function.
-#' @aliases quit
 #' @export
 q = function(save = "no", ...) {
   quit(save = save, ...)

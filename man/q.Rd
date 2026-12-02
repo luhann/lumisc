@@ -2,7 +2,6 @@
 % Please edit documentation in R/utils.r
 \name{q}
 \alias{q}
-\alias{quit}
 \title{quit}
 \usage{
 q(save = "no", ...)

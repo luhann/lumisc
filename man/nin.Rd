@@ -10,11 +10,11 @@ x \%!in\% table
 \arguments{
 \item{x}{The values to be matched. Long vectors are supported.}
 
-\item{table}{Vector or ‘NULL’: the values to be matched against. Long vectors are not supported.}
+\item{table}{Vector or \code{NULL}: the values to be matched against. Long vectors are not supported.}
 }
 \description{
-Complement of \code{\%in\%}. Returns the elements of \code{x} that are
-not in \code{y}.
+Complement of \code{\%in\%}. Returns a logical vector indicating which elements of
+\code{x} are not in \code{table}.
 }
 \examples{
 1 \%!in\% 1:10

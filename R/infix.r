@@ -1,11 +1,11 @@
 #' Inverse Value Matching
 #'
-#' Complement of \code{\%in\%}. Returns the elements of \code{x} that are
-#' not in \code{y}.
+#' Complement of `%in%`. Returns a logical vector indicating which elements of
+#' `x` are not in `table`.
 #'
 #' @name nin
 #' @param x The values to be matched. Long vectors are supported.
-#' @param table Vector or ‘NULL’: the values to be matched against. Long vectors are not supported.
+#' @param table Vector or `NULL`: the values to be matched against. Long vectors are not supported.
 #' @aliases %!in%
 #' @export
 #' @examples
@@ -19,7 +19,7 @@
 #' Return \code{lhs} if \code{lhs} is not \code{NULL} otherwise returns
 #' \code{rhs}
 #' @param lhs An object to set if it's null
-#' @param rhs The value to provide if x is null
+#' @param rhs The value to provide if `lhs` is null
 #' @name nil
 #' @aliases %||%
 #' @export
