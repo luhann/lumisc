@@ -70,3 +70,17 @@ expect_identical(colVars(matrix(c(5, NA_real_, 1, 2), nrow = 2), na.rm = TRUE), 
 expect_identical(colVars(matrix(numeric(0), nrow = 0, ncol = 2)), c(NA_real_, NA_real_))
 expect_identical(colVars(matrix(numeric(0), nrow = 2, ncol = 0)), numeric(0))
 expect_identical(colVars(matrix(c(1, Inf, 1, 2), nrow = 2), na.rm = TRUE), c(NaN, 0.5))
+
+# is_orthogonal edge cases: dense perturbation, non-numeric, NA/Inf, 0x0, custom tol
+set.seed(1)
+q_dense = qr.Q(qr(matrix(rnorm(100 * 100), 100, 100)))
+expect_true(is_orthogonal(q_dense))
+q_bad = q_dense
+q_bad[, 1] = q_bad[, 1] * (1 + 5e-7)
+expect_false(is_orthogonal(q_bad))
+expect_true(is_orthogonal(q_bad, tol = 1e-5))
+expect_error(is_orthogonal(matrix(c("a", "b", "c", "d"), 2, 2)), class = "invalid_type_error")
+expect_error(is_orthogonal(matrix(c(TRUE, FALSE, FALSE, TRUE), 2, 2)), class = "invalid_type_error")
+expect_true(is_orthogonal(matrix(numeric(0), 0, 0)))
+expect_false(is_orthogonal(matrix(c(1, NA, 0, 1), 2, 2)))
+expect_false(is_orthogonal(matrix(c(1, Inf, 0, 1), 2, 2)))

@@ -4,13 +4,15 @@
 \alias{is_orthogonal}
 \title{is_orthogonal}
 \usage{
-is_orthogonal(x, coerce = FALSE)
+is_orthogonal(x, coerce = FALSE, tol = sqrt(.Machine$double.eps))
 }
 \arguments{
 \item{x}{Square/rectangular matrix you wish to evaluate.}
 
 \item{coerce}{Boolean indicating whether to attempt to coerce the input into a square matrix}
+
+\item{tol}{Numeric tolerance for the maximum absolute entrywise deviation from the identity matrix.}
 }
 \description{
-Returns TRUE/FALSE is a matrix is orthogonal.
+Returns TRUE/FALSE if a matrix is orthogonal.
 }

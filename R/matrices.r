@@ -1,17 +1,18 @@
 #' is_orthogonal
 #'
-#' Returns TRUE/FALSE is a matrix is orthogonal.
+#' Returns TRUE/FALSE if a matrix is orthogonal.
 #'
 #' @param x Square/rectangular matrix you wish to evaluate.
 #' @param coerce Boolean indicating whether to attempt to coerce the input into a square matrix
+#' @param tol Numeric tolerance for the maximum absolute entrywise deviation from the identity matrix.
 #' @name is_orthogonal
 #' @export
-is_orthogonal = function(x, coerce = FALSE) {
+is_orthogonal = function(x, coerce = FALSE, tol = sqrt(.Machine$double.eps)) {
   UseMethod("is_orthogonal")
 }
 
 #' @export
-is_orthogonal.default = function(x, coerce = FALSE) {
+is_orthogonal.default = function(x, coerce = FALSE, tol = sqrt(.Machine$double.eps)) {
   rlang::abort(
     paste("Invalid type:", typeof(x)),
     class = "invalid_type_error",
@@ -20,7 +21,15 @@ is_orthogonal.default = function(x, coerce = FALSE) {
 }
 
 #' @export
-is_orthogonal.matrix = function(x, coerce = FALSE) {
+is_orthogonal.matrix = function(x, coerce = FALSE, tol = sqrt(.Machine$double.eps)) {
+  if (!is.numeric(x)) {
+    rlang::abort(
+      paste("Invalid type:", typeof(x)),
+      class = "invalid_type_error",
+      val_type = typeof(x)
+    )
+  }
+
   if (nrow(x) != ncol(x)) {
     rlang::warn(
       "Input matrix is not square and cannot be orthogonal.",
@@ -30,12 +39,20 @@ is_orthogonal.matrix = function(x, coerce = FALSE) {
     return(FALSE)
   }
 
-  isTRUE(all.equal(crossprod(x), diag(nrow(x)), check.attributes = FALSE))
+  if (nrow(x) == 0L) {
+    return(TRUE)
+  }
+
+  if (anyNA(x) || !all(is.finite(x))) {
+    return(FALSE)
+  }
+
+  max(abs(crossprod(x) - diag(nrow(x)))) <= tol
 }
 
 
 #' @export
-is_orthogonal.numeric = function(x, coerce = FALSE) {
+is_orthogonal.numeric = function(x, coerce = FALSE, tol = sqrt(.Machine$double.eps)) {
   if (!coerce) {
     rlang::abort(
       "Input is not a matrix.\n Use coerce = TRUE to attempt to coerce input into a square matrix.",
@@ -43,18 +60,16 @@ is_orthogonal.numeric = function(x, coerce = FALSE) {
     )
   }
 
-  if (coerce) {
-    if (sqrt(length(x)) %% 1 != 0) {
-      rlang::abort(
-        "Vector length cannot be coerced to square matrix",
-        class = "failed_coercion"
-      )
-    }
+  side = round(sqrt(length(x)))
+  if (side * side != length(x)) {
+    rlang::abort(
+      "Vector length cannot be coerced to square matrix",
+      class = "failed_coercion"
+    )
   }
 
-  x_matrix = matrix(x, nrow = sqrt(length(x)))
-
-  isTRUE(all.equal(crossprod(x_matrix), diag(nrow(x_matrix)), check.attributes = FALSE))
+  x_matrix = matrix(x, nrow = side, ncol = side)
+  is_orthogonal.matrix(x_matrix, tol = tol)
 }
 
 #' colVars
