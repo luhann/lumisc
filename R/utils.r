@@ -203,6 +203,9 @@ switchv = function(EXPR, ...) {
 #' @export
 view = function(x, title) {
   if (interactive()) {
+    if (missing(title)) {
+      title = paste("Data:", deparse1(substitute(x)))
+    }
     utils::View(x, title)
   }
 }
