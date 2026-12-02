@@ -1,12 +1,12 @@
 cred_file = tempfile(fileext = ".csv")
 
 cred_data = data.frame(
-  uri = c("https://redcap.example.com/api/", "https://10.0.0.5/api/"),
-  uri_name = c("project_a", "project_b"),
-  username = c("user1", "user2"),
-  project_id = c(123L, 456L),
-  token = c("0123TOKEN", "DEF456TOKEN"),
-  comment = c("Luke's project", "Test, project B")
+  uri = c("https://redcap.example.com/api/", "https://10.0.0.5/api/", "not_a_url"),
+  uri_name = c("project_a", "project_b", "project_c"),
+  username = c("user1", "user2", "user3"),
+  project_id = c(123L, 456L, 100000L),
+  token = c("0123TOKEN", "DEF456TOKEN", "GHI789TOKEN"),
+  comment = c("Luke's project", "Test, project B", "Big ID")
 )
 write.csv(cred_data, cred_file, row.names = FALSE)
 write("# a comment line", cred_file, append = TRUE)
@@ -23,11 +23,15 @@ expect_equal(result$project_id, "456")
 expect_equal(result$comment, "Test, project B")
 
 expect_equal(retrieve_credentials(cred_file, username = "user1", project_id = "123")$uri_name, "project_a")
+expect_equal(retrieve_credentials(cred_file, project_id = 100000)$uri_name, "project_c")
+expect_error(retrieve_credentials(cred_file, uri_name = "project_c", check_url = TRUE), class = "invalid_url_error")
 
 expect_error(retrieve_credentials(cred_file, project_id = 999L), class = "credential_match_error")
 expect_error(retrieve_credentials(cred_file, uri_name = "project_a", username = "user2"), class = "credential_match_error")
 expect_error(retrieve_credentials(cred_file), class = "credential_match_error")
 expect_error(retrieve_credentials(cred_file, 123L), class = "invalid_filter_error")
+expect_error(retrieve_credentials(cred_file, project_id = c(123L, 456L)), class = "invalid_filter_error")
+expect_error(retrieve_credentials(cred_file, project_id = NA_integer_), class = "invalid_filter_error")
 expect_error(retrieve_credentials(cred_file, team = "a"), class = "invalid_credentials_error")
 
 bad_cred_file = tempfile(fileext = ".csv")

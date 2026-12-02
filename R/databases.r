@@ -16,8 +16,11 @@ retrieve_credentials = function(path_credential, ..., check_url = FALSE) {
   if (!rlang::is_named2(filters)) {
     rlang::abort("All filters in `...` must be named.", class = "invalid_filter_error")
   }
+  if (any(vapply(filters, \(x) length(x) != 1L || is.na(x), logical(1)))) {
+    rlang::abort("All filters in `...` must be single non-missing values.", class = "invalid_filter_error")
+  }
 
-  credentials = data.table::fread(path_credential, colClasses = "character", comment.char = "#")
+  credentials = data.table::fread(file = path_credential, colClasses = "character", comment.char = "#")
 
   missing_cols = setdiff(c("token", if (check_url) "uri", names(filters)), names(credentials))
   if (length(missing_cols)) {
@@ -27,7 +30,8 @@ retrieve_credentials = function(path_credential, ..., check_url = FALSE) {
     )
   }
 
-  hits = Reduce(`&`, Map(\(col, value) credentials[[col]] == value, names(filters), filters), rep(TRUE, nrow(credentials)))
+  filter_vals = lapply(filters, \(v) if (is.character(v)) v else format(v, scientific = FALSE, trim = TRUE))
+  hits = Reduce(`&`, Map(\(col, value) credentials[[col]] == value, names(filters), filter_vals), rep(TRUE, nrow(credentials)))
   credential = credentials[which(hits), ]
 
   if (nrow(credential) != 1L) {
@@ -38,7 +42,10 @@ retrieve_credentials = function(path_credential, ..., check_url = FALSE) {
   }
 
   if (check_url && !is_valid_url(credential$uri)) {
-    rlang::abort("The matched uri does not appear to be valid, please check your credentials file.")
+    rlang::abort(
+      "The matched uri does not appear to be valid, please check your credentials file.",
+      class = "invalid_url_error"
+    )
   }
 
   as.list(credential)
