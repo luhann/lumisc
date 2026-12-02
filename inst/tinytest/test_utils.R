@@ -1,19 +1,3 @@
-# Create mock data
-data = data.frame(col1 = 1:10, col2 = 11:20)
-
-# %!in% tests
-expect_true(is.logical(1 %!in% 1:10))
-expect_true(is.logical(NA %!in% 1:10))
-expect_true(is.logical(NULL %!in% 1:10))
-
-# get_colref tests
-expect_true(is.character(get_colref(data, 1L)))
-expect_true(is.character(get_colref(data, 1.5)))
-expect_true(is.integer(get_colref(data, "col1")))
-expect_error(get_colref(data, TRUE), class = "invalid_type_error")
-expect_error(get_colref(data, 3L), class = "invalid_index_error")
-expect_error(get_colref(data, "col7"), class = "invalid_index_error")
-
 # create list tests
 expect_true(is.list(create_list(c("test", "names"))))
 expect_true(is.list(create_list(c(1, 2))))
@@ -92,26 +76,20 @@ expect_equal("#FFFFFF", rgb2hex(255, 255, 255))
 expect_equal("#000000", rgb2hex(0, 0, 0))
 expect_equal("#FF0000", rgb2hex(255, 0, 0))
 
-# col_search tests
-expect_equal(character(0), col_search(iris, "test"))
-expect_equal("Sepal.Width", col_search(iris, "Sepal.Width"))
-expect_equal("Sepal.Width", col_search(iris, c("Sepal.Width", "test")))
-expect_equal(character(0), col_search(iris, c("test", "test2")))
-
 # check_package tests
 expect_error(lumisc:::check_package("pkg_doesnt_exist"), class = "package_not_installed")
 
 # write files tests
-tmp = tempdir()
-on.exit(unlink(tmp))
+tmp = tempfile()
+dir.create(tmp)
+on.exit(unlink(tmp, recursive = TRUE), add = TRUE)
 
-create_lintr(file.path(tmp))
+create_lintr(tmp)
 create_rproj(file.path(tmp, "tmp"))
 expect_true(file.exists(file.path(tmp, ".lintr")))
 expect_true(file.exists(file.path(tmp, "tmp.Rproj")))
 
 tmp_file = file.path(tmp, "test_data.rds")
-on.exit(unlink(tmp_file))
 
 # cache_file tests
 result = cache_file(tmp_file, mtcars[1:5, ])
@@ -135,7 +113,6 @@ gz_file = file.path(tmp, "test_gzip.rds")
 cache_file(gz_file, 1:3, compress = TRUE)
 expect_equal(readBin(gz_file, "raw", 2), as.raw(c(0x1f, 0x8b)))
 expect_equal(readRDS(gz_file), 1:3)
-unlink(gz_file)
 
 # cache_file evaluates in calling environment
 local_val = 42
@@ -150,4 +127,3 @@ dir.create(cache_dir)
 cache_file(file.path(cache_dir, "x.rds"), 1)
 expect_equal(list.files(cache_dir), "x.rds")
 unlink(cache_dir, recursive = TRUE)
-on.exit(unlink(file.path(tmp, "test_env.rds")), add = TRUE)

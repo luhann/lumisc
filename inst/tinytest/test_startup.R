@@ -3,6 +3,7 @@ report_side_effects()
 
 # Save original options to restore after testing
 orig = options()
+orig_ipck = utils::rc.settings()[["ipck"]]
 
 set_startup_options()
 startup = options()
@@ -25,4 +26,9 @@ set_startup_options(error = NULL)
 expect_null(getOption("error"))
 
 # Restore original options
+added = setdiff(names(options()), names(orig))
+if (length(added)) {
+  options(stats::setNames(vector("list", length(added)), added))
+}
 options(orig)
+utils::rc.settings(ipck = orig_ipck)
