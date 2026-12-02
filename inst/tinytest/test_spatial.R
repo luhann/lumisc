@@ -1,4 +1,4 @@
-coords = list(x = sample(1:1000, 10, replace = TRUE), y = sample(1:1000, 10, replace = TRUE))
+coords = list(x = runif(10, -180, 180), y = runif(10, -80, 80))
 
 expect_equal(length(coords$x), length(donut_geomask(coords$x, coords$y)$xnew))
 expect_equal(length(coords$y), length(donut_geomask(coords$x, coords$y)$ynew))
@@ -42,3 +42,9 @@ for (lat in c(-60, -34, 0, 45)) {
 }
 
 expect_error(donut_geomask(0, 0, 1, 2, units = "km"))
+expect_error(donut_geomask(0, 0, min_dist = -10, max_dist = 5), class = "invalid_arg_error")
+expect_error(donut_geomask(0, 0, min_dist = -5, max_dist = 10), class = "invalid_arg_error")
+expect_error(donut_geomask(0, 0, min_dist = NA, max_dist = 10), class = "invalid_arg_error")
+expect_error(donut_geomask(0, 0, min_dist = 5, max_dist = Inf), class = "invalid_arg_error")
+expect_error(donut_geomask(0, 90, min_dist = 5, max_dist = 10, units = "m"), class = "invalid_arg_error")
+expect_error(donut_geomask(0, -90, min_dist = 5, max_dist = 10, units = "m"), class = "invalid_arg_error")

@@ -22,11 +22,27 @@ donut_geomask = function(xcoords, ycoords, min_dist = 5, max_dist = 10, units = 
   n = length(xcoords)
 
   if (n != length(ycoords)) {
-    rlang::abort("x and y coordinates different lengths, please try again")
+    rlang::abort("x and y coordinates different lengths, please try again", class = "invalid_arg_error")
+  }
+
+  if (
+    !is.numeric(min_dist) ||
+      !is.numeric(max_dist) ||
+      length(min_dist) != 1L ||
+      length(max_dist) != 1L ||
+      !is.finite(min_dist) ||
+      !is.finite(max_dist) ||
+      min_dist < 0
+  ) {
+    rlang::abort("min_dist and max_dist must be single finite non-negative numbers.", class = "invalid_arg_error")
   }
 
   if (min_dist >= max_dist) {
-    rlang::abort("A donut, not an involution, please.")
+    rlang::abort("A donut, not an involution, please.", class = "invalid_arg_error")
+  }
+
+  if (units == "m" && any(abs(ycoords) >= 90, na.rm = TRUE)) {
+    rlang::abort("Latitudes must lie strictly between -90 and 90 when units = 'm'.", class = "invalid_arg_error")
   }
 
   # r = sqrt(U(min^2, max^2)) gives density proportional to r, i.e. uniform over the annulus area
