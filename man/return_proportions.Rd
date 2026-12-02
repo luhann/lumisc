@@ -14,7 +14,7 @@ return_proportions(dataframe, variable, precision = 2)
 \item{precision}{The number of decimal points to round to.}
 }
 \value{
-A datafram with one entry per category of the variable and its proportion.
+A data.table with one entry per category of the variable and its proportion.
 }
 \description{
 Give proportions and counts for each category of a given group in a long form dataset.
