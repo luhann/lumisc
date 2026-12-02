@@ -4,7 +4,7 @@
 \alias{rmvn}
 \title{Simulate multivariate normal}
 \usage{
-rmvn(n, mu = 0, cov = matrix(1))
+rmvn(n, mu = 0, cov = diag(length(mu)))
 }
 \arguments{
 \item{n}{Number of simulation replicates.}
