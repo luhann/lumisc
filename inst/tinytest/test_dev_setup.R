@@ -5,6 +5,10 @@ nested = file.path(tmp, "a", "b", "c")
 create_dir(nested)
 expect_true(dir.exists(nested))
 
+multi = file.path(tmp, c("dir1", "dir2"))
+create_dir(multi)
+expect_true(all(dir.exists(multi)))
+
 create_dir(nested)
 expect_true(dir.exists(nested))
 

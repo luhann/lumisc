@@ -5,9 +5,10 @@
 #' @param name Name of directory
 #' @export
 create_dir = function(name) {
-  if (!dir.exists(name)) {
-    dir.create(name, recursive = TRUE)
+  for (path in name[!dir.exists(name)]) {
+    dir.create(path, recursive = TRUE)
   }
+  invisible(name)
 }
 
 #' Make an .rproj file in specified directory
