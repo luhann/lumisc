@@ -84,3 +84,11 @@ expect_error(is_orthogonal(matrix(c(TRUE, FALSE, FALSE, TRUE), 2, 2)), class = "
 expect_true(is_orthogonal(matrix(numeric(0), 0, 0)))
 expect_false(is_orthogonal(matrix(c(1, NA, 0, 1), 2, 2)))
 expect_false(is_orthogonal(matrix(c(1, Inf, 0, 1), 2, 2)))
+
+# splitn edge cases: empty matrices and invalid block dims
+expect_equal(splitn(matrix(numeric(0), 0, 3)), list())
+expect_equal(splitn(matrix(numeric(0), 3, 0)), list())
+expect_error(splitn(mat, r = 0), class = "invalid_arg_error")
+expect_error(splitn(mat, r = 1.5), class = "invalid_arg_error")
+expect_error(splitn(mat, c = -1), class = "invalid_arg_error")
+expect_error(splitn(mat, c = Inf), class = "invalid_arg_error")

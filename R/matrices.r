@@ -157,9 +157,18 @@ splitn.default = function(mat, r = 1, c = ncol(mat)) {
 
 #' @export
 splitn.matrix = function(mat, r = 1, c = ncol(mat)) {
-  blocks = expand.grid(j = seq(1, ncol(mat), by = c), i = seq(1, nrow(mat), by = r))
+  if (length(r) != 1L || !is_whole(r)) {
+    rlang::abort("r must be a single positive whole number.", class = "invalid_arg_error")
+  }
+  if (!(ncol(mat) == 0L && identical(c, 0L)) && (length(c) != 1L || !is_whole(c))) {
+    rlang::abort("c must be a single positive whole number.", class = "invalid_arg_error")
+  }
+  if (nrow(mat) == 0L || ncol(mat) == 0L) {
+    return(list())
+  }
+  blocks = expand.grid(j = seq(1L, ncol(mat), by = c), i = seq(1L, nrow(mat), by = r))
   Map(
-    \(i, j) mat[i:min(i + r - 1, nrow(mat)), j:min(j + c - 1, ncol(mat)), drop = FALSE],
+    \(i, j) mat[i:min(i + r - 1L, nrow(mat)), j:min(j + c - 1L, ncol(mat)), drop = FALSE],
     blocks$i,
     blocks$j
   )
