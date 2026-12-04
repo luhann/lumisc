@@ -39,15 +39,24 @@ is_orthogonal.matrix = function(x, coerce = FALSE, tol = sqrt(.Machine$double.ep
     return(FALSE)
   }
 
-  if (nrow(x) == 0L) {
+  n = nrow(x)
+  if (n == 0L) {
     return(TRUE)
   }
 
-  if (anyNA(x) || !all(is.finite(x))) {
+  if (!is.finite(sum(x)) && !all(is.finite(x))) {
     return(FALSE)
   }
 
-  max(abs(crossprod(x) - diag(nrow(x)))) <= tol
+  guard = tol + n * .Machine$double.eps
+  if (abs(sum(x[, 1L] * x[, 1L]) - 1) > guard || max(abs(.colSums(x * x, n, n, FALSE) - 1)) > guard) {
+    return(FALSE)
+  }
+
+  cp = crossprod(x)
+  diag_idx = seq.int(1L, as.numeric(n) * n, by = n + 1L)
+  cp[diag_idx] = cp[diag_idx] - 1
+  isTRUE(max(cp) <= tol && min(cp) >= -tol)
 }
 
 
@@ -97,13 +106,35 @@ colVars.default = function(mat, ...) {
 #' @rdname colVars
 #' @export
 colVars.matrix = function(mat, na.rm = FALSE, ...) {
-  n = if (na.rm) colSums(!is.na(mat)) else rep(nrow(mat), ncol(mat))
-  mu = colMeans(mat, na.rm = na.rm)
-  res = colSums((mat - rep(mu, each = nrow(mat)))^2, na.rm = na.rm) / (n - 1)
-  res[n < 2L] = NA_real_
-  if (na.rm) {
+  if (!is.numeric(mat)) {
+    rlang::abort(
+      paste("Invalid type:", typeof(mat)),
+      class = "invalid_type_error",
+      val_type = typeof(mat)
+    )
+  }
+  nr = nrow(mat)
+  nc = ncol(mat)
+  nms = colnames(mat)
+  if (nc == 0L) {
+    return(stats::setNames(numeric(0L), nms))
+  }
+  if (nr < 2L) {
+    return(stats::setNames(rep(NA_real_, nc), nms))
+  }
+  if (!na.rm || !anyNA(mat)) {
+    mu = .colMeans(mat, nr, nc, FALSE)
+    tm = t(mat) - mu
+    res = .rowSums(tm * tm, nc, nr, FALSE) / (nr - 1L)
+  } else {
+    n = .colSums(!is.na(mat), nr, nc, FALSE)
+    mu = .colMeans(mat, nr, nc, TRUE)
+    tm = t(mat) - mu
+    res = .rowSums(tm * tm, nc, nr, TRUE) / (n - 1L)
+    res[n < 2L] = NA_real_
     res[n >= 2L & (is.infinite(mu) | is.nan(mu))] = NaN
   }
+  names(res) = nms
   res
 }
 
@@ -127,9 +158,74 @@ colMaxs.default = function(mat, ...) {
   )
 }
 
+#' @rdname colMaxs
+#' @param na.rm Should missing values be removed before computing each column's maximum
 #' @export
-colMaxs.matrix = function(mat, ...) {
-  apply(mat, MARGIN = 2, max, ...)
+colMaxs.matrix = function(mat, na.rm = FALSE, ...) {
+  col_extrema(mat, find_max = TRUE, na.rm = na.rm, ...)
+}
+
+col_extrema = function(mat, find_max = TRUE, na.rm = FALSE, ...) {
+  if (!is.numeric(mat)) {
+    rlang::abort(
+      paste("Invalid type:", typeof(mat)),
+      class = "invalid_type_error",
+      val_type = typeof(mat)
+    )
+  }
+  nr = nrow(mat)
+  nc = ncol(mat)
+  nms = colnames(mat)
+  fn = if (find_max) max else min
+  pfn = if (find_max) pmax.int else pmin.int
+  if (nc == 0L) {
+    return(stats::setNames(mat[0L], nms))
+  }
+  if (nr == 0L || ...length() > 0L) {
+    return(apply(mat, 2L, fn, na.rm = na.rm, ...))
+  }
+  if (!anyNA(mat)) {
+    if (nr == 1L) {
+      res = mat[1L, ]
+    } else if (nr <= 64L && nc > nr) {
+      res = do.call(pfn, lapply(seq_len(nr), \(i) mat[i, ]))
+    } else {
+      tm = if (find_max) t(mat) else -t(mat)
+      idx = max.col(tm, ties.method = "first")
+      res = mat[cbind(idx, seq_len(nc))]
+    }
+    names(res) = nms
+    return(res)
+  }
+  if (na.rm) {
+    if (any(.colSums(!is.na(mat), nr, nc, FALSE) == 0L)) {
+      return(apply(mat, 2L, fn, na.rm = TRUE))
+    }
+    if (nr <= 64L && nc > nr) {
+      res = do.call(pfn, c(lapply(seq_len(nr), \(i) mat[i, ]), list(na.rm = TRUE)))
+    } else {
+      tm = if (find_max) t(mat) else -t(mat)
+      storage.mode(tm) = "double"
+      tm[is.na(tm)] = -Inf
+      idx = max.col(tm, ties.method = "first")
+      res = mat[cbind(idx, seq_len(nc))]
+    }
+  } else {
+    has_col_na = .colSums(is.na(mat), nr, nc, FALSE) > 0L
+    res = vector(typeof(mat), nc)
+    if (!all(has_col_na)) {
+      sub = mat[, !has_col_na, drop = FALSE]
+      tm = if (find_max) t(sub) else -t(sub)
+      idx = max.col(tm, ties.method = "first")
+      res[!has_col_na] = sub[cbind(idx, seq_len(ncol(sub)))]
+    }
+    if (any(has_col_na)) {
+      na_cols = which(has_col_na)
+      res[na_cols] = vapply(na_cols, \(j) fn(mat[, j], na.rm = FALSE), mat[1L])
+    }
+  }
+  names(res) = nms
+  res
 }
 
 #' splitn
@@ -163,13 +259,27 @@ splitn.matrix = function(mat, r = 1, c = ncol(mat)) {
   if (!(ncol(mat) == 0L && identical(c, 0L)) && (length(c) != 1L || !is_whole(c))) {
     rlang::abort("c must be a single positive whole number.", class = "invalid_arg_error")
   }
-  if (nrow(mat) == 0L || ncol(mat) == 0L) {
+  nr = nrow(mat)
+  nc = ncol(mat)
+  if (nr == 0L || nc == 0L) {
     return(list())
   }
-  blocks = expand.grid(j = seq(1L, ncol(mat), by = c), i = seq(1L, nrow(mat), by = r))
-  Map(
-    \(i, j) mat[i:min(i + r - 1L, nrow(mat)), j:min(j + c - 1L, ncol(mat)), drop = FALSE],
-    blocks$i,
-    blocks$j
-  )
+  r_starts = seq.int(1L, nr, by = r)
+  if (c >= nc) {
+    if (r == 1L) {
+      return(lapply(r_starts, \(i) mat[i, , drop = FALSE]))
+    }
+    return(lapply(r_starts, \(i) mat[i:min(i + r - 1L, nr), , drop = FALSE]))
+  }
+  r_idx = lapply(r_starts, \(i) i:min(i + r - 1L, nr))
+  c_idx = lapply(seq.int(1L, nc, by = c), \(j) j:min(j + c - 1L, nc))
+  out = vector("list", length(r_idx) * length(c_idx))
+  k = 1L
+  for (ri in r_idx) {
+    for (cj in c_idx) {
+      out[[k]] = mat[ri, cj, drop = FALSE]
+      k = k + 1L
+    }
+  }
+  out
 }

@@ -2,14 +2,19 @@
 % Please edit documentation in R/matrices.r
 \name{colMaxs}
 \alias{colMaxs}
+\alias{colMaxs.matrix}
 \title{colMaxs}
 \usage{
 colMaxs(mat, ...)
+
+\method{colMaxs}{matrix}(mat, na.rm = FALSE, ...)
 }
 \arguments{
 \item{mat}{Matrix containing numeric values}
 
 \item{...}{Additional parameters to be passed to max}
+
+\item{na.rm}{Should missing values be removed before computing each column's maximum}
 }
 \description{
 Computes the maximum value in each column for a given matrix.
