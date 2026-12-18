@@ -21,11 +21,11 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: Luke Hannan \email{luke@lukehannan.com}
+\strong{Maintainer}: Luke Hannan \email{git@luhann.com}
 
 Authors:
 \itemize{
-  \item Luke Hannan \email{luke@lukehannan.com}
+  \item Luke Hannan \email{git@luhann.com}
 }
 
 }
